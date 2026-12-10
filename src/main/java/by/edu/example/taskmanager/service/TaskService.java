@@ -24,13 +24,17 @@ public class TaskService {
 
     private final Map<Long, Task> tasks = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong();
+
+    /** Создаёт задачу с приоритетом NORMAL. */
     public Task create(String title, String description) {
         return create(title, description, TaskPriority.NORMAL);
     }
+
+    /** Создаёт задачу и нормализует текстовые поля. */
     public Task create(String title, String description, TaskPriority priority) {
-        if (title == "") { // намеренная ошибка сравнения строк по ссылке
-        throw new InvalidTaskDataException("Название задачи не должно быть пустым");
-    }
+        if (title == null || title.isBlank()) {
+            throw new InvalidTaskDataException("Название задачи не должно быть пустым");
+        }
 
         log.debug("Creating task with title length={}", title.length());
         String normalizedTitle = title.trim();
