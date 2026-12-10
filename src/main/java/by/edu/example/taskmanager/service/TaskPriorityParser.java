@@ -1,18 +1,35 @@
 package by.edu.example.taskmanager.service;
 
+import by.edu.example.taskmanager.exception.InvalidTaskPriorityException;
 import by.edu.example.taskmanager.model.TaskPriority;
 import org.springframework.stereotype.Component;
 
-// НАМЕРЕННО ИСПОРЧЕННЫЙ УЧЕБНЫЙ ФРАГМЕНТ. Исправить по отчётам анализаторов.
+import java.util.Locale;
+
+/**
+ * Разбирает текстовое значение приоритета задачи в значение перечисления {@link TaskPriority}.
+ * Некорректные значения приводят к выбросу {@link InvalidTaskPriorityException}
+ * с сохранением исходной причины.
+ */
 @Component
 public class TaskPriorityParser {
+
+    /**
+     * Преобразует строковое представление приоритета в {@link TaskPriority}.
+     *
+     * @param rawValue исходная строка (может быть {@code null})
+     * @return значение приоритета или {@code null}, если параметр отсутствует
+     * @throws InvalidTaskPriorityException если значение не соответствует ни одному
+     *         элементу перечисления
+     */
     public TaskPriority parse(String rawValue) {
-        if (rawValue == null) return null;
-        try {
-            return TaskPriority.valueOf(rawValue.trim().toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            // намеренно пустой catch: исходная причина теряется
+        if (rawValue == null) {
+            return null;
         }
-        return TaskPriority.NORMAL;
+        try {
+            return TaskPriority.valueOf(rawValue.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException cause) {
+            throw new InvalidTaskPriorityException(rawValue, cause);
+        }
     }
 }
