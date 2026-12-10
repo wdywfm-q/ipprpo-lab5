@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - "feature/**"
+      - negative-gate-test
   pull_request:
     branches:
       - main
+      - negative-gate-test
   workflow_dispatch:
 
 permissions:
